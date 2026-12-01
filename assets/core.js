@@ -20,7 +20,7 @@ const S = A.S = {
   mode: 'free', side: 'front', zoom: 'torso', showWin: true, showLm: false,
   probe: 'linear', preset: 'lung', pos: null, theta: 0,
   depth: 4, gain: 50, tgc: [50, 50, 50, 50, 50, 50, 50, 50], focus: .5, dr: 60, harm: false, wz: 1, wzc: [.5, .45],
-  tilt: 0, rock: 0, press: 0, pressTarget: null,
+  tilt: 0, rock: 0, press: 0, pressTarget: null, lift: 0, autoGel: true,
   frozen: false, labels: false, imode: 'B', phantom: false,
   cd: { x: .5, y: .4, w: .55, h: .42, scale: 40, gain: 55, steer: 0, inv: false },
   pw: { gx: .5, gy: .4, ang: 0, scale: 100, aug: 0, augT: -99 },
@@ -216,7 +216,7 @@ A.evaluate = evaluate; A.nearestPoint = nearestPoint;
 
 /* ---------- body SVG (shaded schematic with surface landmarks) ---------- */
 const svg = $('#body');
-let gRoot, gHot, gProbe, gGhost, gLm;
+let gRoot, gHot, gProbe, gGhost, gLm, gGel;
 const mir = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => (400 - +x) + ' ' + y);
 function bodyMarkup(side) {
   const P = (d, c, extra) => `<path class="${c}" d="${d}" ${extra || ''}/>`;
@@ -311,6 +311,7 @@ function drawBody() {
     tx.textContent = h.label; g.appendChild(tx);
     gHot.appendChild(g);
   }
+  gGel = sv('g', { class: 'gel-l' }); gRoot.appendChild(gGel); if (A.gel) A.gel.dirty = true;
   gGhost = sv('g', {}); gRoot.appendChild(gGhost);
   gProbe = sv('g', {}); gRoot.appendChild(gProbe);
   setZoom(S.zoom, true);
@@ -320,7 +321,9 @@ function drawBody() {
 let dragging = false, rotating = false, dragOff = null;
 function drawProbe() {
   gProbe.innerHTML = ''; gGhost.innerHTML = '';
-  if (S.pos) {
+  if (A.gel && gGel) A.gel.draw(gGel);
+  if (S.pos && A.probeArt && A.probeArt(gProbe, dragging)) { /* v4: realistic 3-D probe (probe4.js) */ }
+  else if (S.pos) {
     // cable (decorative)
     const pp = toPhoto(S.pos.x, S.pos.y), kk = kAt(S.pos.x, S.pos.y), ks = ((kk[0] + kk[1]) / 2).toFixed(3);
     const cx = pp.x, cy = pp.y;
@@ -370,6 +373,7 @@ svg.addEventListener('pointerdown', e => {
   const cur = S.pos ? toPhoto(S.pos.x, S.pos.y) : null;
   if (cur && Math.hypot(ph.x - cur.x, ph.y - cur.y) < 20) dragOff = { x: S.pos.x - p.x, y: S.pos.y - p.y };
   else { dragOff = { x: 0, y: 0 }; S.pos = { x: p.x, y: p.y }; }
+  S.lift = 0; // putting the probe down on the skin
   S.ghost = null; if (S.frozen) A.setFrozen(false); showLoupe(e, S.pos); drawProbe(); A.update();
 });
 svg.addEventListener('pointermove', e => {
@@ -413,7 +417,8 @@ function jumpTo(v, hid, opts) {
   setZoom(z, true);
   S.probe = tg.probe; S.preset = tg.preset;
   if (!opts || !opts.keepKnobs) { S.depth = tg.depth; S.gain = 50; S.tgc = [50, 50, 50, 50, 50, 50, 50, 50]; S.focus = D.V[v].focusT || .5; }
-  S.tilt = 0; S.rock = 0; S.press = 0; S.pressTarget = null;
+  S.tilt = 0; S.rock = 0; S.press = 0; S.pressTarget = null; S.lift = 0;
+  if (A.gel) A.gel.prime(tg.side, tg.x, tg.y, S.probe); // jumps put the probe down on gel
   S.ghost = null; if (S.frozen) A.setFrozen(false);
   const from = S.pos ? { x: S.pos.x, y: S.pos.y, th: S.theta } : null;
   if (!from || (opts && opts.instant) || matchMedia('(prefers-reduced-motion: reduce)').matches) { S.pos = { x: tg.x, y: tg.y }; S.theta = tg.theta; drawProbe(); A.update(); return; }
@@ -435,6 +440,6 @@ function showGhost(v, hid) {
   const o = tg.h.orient.find(o => o.v === v);
   A.toast(t('ghost', 'Ghost probe') + ': ' + D.PROBES[tg.probe].name + ', ' + D.PRESETS[tg.preset].name + ' preset, marker → ' + dirName(o.a));
 }
-Object.assign(A, { drawBody, drawProbe, setZoom, setSide, rotate, nudge, jumpTo, showGhost, targetFor, svg, ZOOMS, R_NEAR, CM_PER_UNIT });
+Object.assign(A, { toPhoto, kAt, dispAngle, probeShape, drawBody, drawProbe, setZoom, setSide, rotate, nudge, jumpTo, showGhost, targetFor, svg, ZOOMS, R_NEAR, CM_PER_UNIT });
 A.isPhone = () => window.matchMedia('(max-width:760px)').matches;
 })();

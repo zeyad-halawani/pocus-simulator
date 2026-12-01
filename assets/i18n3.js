@@ -2,7 +2,7 @@
 (function(){
 const A = window.APP; if (!A || !A.AR) return;
 Object.assign(A.AR, {
- cProbe:'المجس', cMode:'النمط', kSet:'Set', kEnter:'Enter', kMeasure:'Measure قياس', kCalc:'Calc حساب', kStore:'Store حفظ', kZoomK:'Zoom ⌖',
+ gel:'جل', lift:'رفع', autoGel:'جل تلقائي', wipe:'مسح', gelTip:'ضع جل الموجات فوق الصوتية على الجلد عند المجس (J)', liftTip:'ارفع المجس عن الجلد (U): تختفي الصورة', autoGelTip:'ضع الجل تلقائياً عند بدء الفحص أو الانتقال إلى نافذة', wipeTip:'امسح الجل عن المريض', gelLifted:'المجس مرفوع: لا تلامس ولا صورة (U أو المس الجسم لإنزاله)', gelNone:'لا يوجد جل: هواء بين المجس والجلد. أضف الجل (J)', gelPoor:'تلامس ضعيف عند الحافة: سوِّ المجس أو اضغط قليلاً', gelPart:'تلامس جزئي: حواف داكنة. جل أكثر (J) أو سوِّ المجس أو اضغط', mmLabel2:'M-mode · الزمن →  (المسار من خط B-mode الحي)', cProbe:'المجس', cMode:'النمط', kSet:'Set', kEnter:'Enter', kMeasure:'Measure قياس', kCalc:'Calc حساب', kStore:'Store حفظ', kZoomK:'Zoom ⌖',
  tgcNF:'القريب ↑ · البعيد ↓ · الكسب →', dopCtl:'ضوابط Doppler / M-mode', consoleL:'لوحة تحكم جهاز الموجات فوق الصوتية',
  tbT:'كرة التتبع: تحرّك مؤشر القياس أو التعليق، وصندوق اللون، وبوابة PW أو خط M؛ وتمرّر الـ cine عند التجميد',
  tbNoTool:'Set: اختر Measure أو Annot أو Zoom أولاً (كرة التتبع تحرّك أيضاً صندوق اللون/البوابة/خط M، أو تمرّر الـ cine عند التجميد).', tbDone:'تم — حُفظ القياس.',

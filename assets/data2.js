@@ -122,11 +122,11 @@ V.lkid.name = 'Left flank: kidney + splenorenal (LUQ)'; V.lkid.short='L flank';
 V.lkid.variants = ['lkid-normal','lkid-measured','luq-spleen','luq-spleen2','spleen-measured','kidney','kidney-still','hydro-still','kidney-long-still'];
 V.lkid.see = ['The spleen is the window','Kidney: bright sinus, darker cortex','Splenorenal space: look for a black stripe (free fluid)'];
 V.lkid.note = 'Side-specific normal stills (FE “REIN GCHE”, small lower-pole cyst per source report).';
-V.lkid.missingSome = 'LUQ / splenorenal FREE FLUID: no openly licensed clip or still found yet.';
+V.lkid.missingSome = 'Real LUQ / splenorenal FREE FLUID: no openly licensed clip or still found yet (SIMULATED model example available).';
 V.bladder.variants = ['bladder','bl-trans','bl-sag'];
 V.cfv.variants = ['cfv-normal','cfv-thrombus','cfv-dvt-doppler','sfv-dvt-doppler'];
 V.pop.variants = ['pop-valve','popliteal-dvt'];
-delete V.pop.missing; V.pop.missingSome = 'Normal popliteal COMPRESSION pair: no openly licensed image found yet.';
+delete V.pop.missing; V.pop.missingSome = 'Real normal popliteal COMPRESSION pair: no openly licensed image found yet (SIMULATED model example available).';
 V.bladder.see = ['Black bladder with posterior enhancement','Transverse: width · Longitudinal: length + depth','Volume ≈ L × W × H × 0.52 (handbook)'];
 /* tilt target and focus target (fraction of depth) per view; sweep views */
 Object.assign(V.gb,{sweep:true}); Object.assign(V.rkid,{sweep:true}); Object.assign(V.lkid,{sweep:true});
@@ -159,6 +159,13 @@ S.JUMPS = [
  {key:'5',h:'apical',v:'a4c'},{key:'6',h:'subx',v:'subx'},{key:'7',h:'subx',v:'ivc'},{key:'8',h:'aorta',v:'aorta'},{key:'9',h:'gb',v:'gb'},
  {key:'0',h:'rkid',v:'rkid'},{key:'⇧1',h:'lkid',v:'lkid'},{key:'⇧2',h:'bladder',v:'bladder'},{key:'⇧3',h:'cfvR',v:'cfv'},{key:'⇧4',h:'popR',v:'pop'},{key:'⇧5',h:'aorta',v:'aortaS'}
 ];
+/* v4: findings drawn by the volumetric model where no openly licensed real clip was found. They are never shown as a real scan: tagged SIMULATED MODEL. */
+Object.assign(S.M, {
+ 'luq-fluid-model': { type: 'model', finding: 'abnormal', grp: 'Simulated model', title: 'LUQ: free fluid (splenorenal + perisplenic) — SIMULATED model', cap: 'No openly licensed real LUQ free-fluid clip was found. The volumetric model draws anechoic fluid between the spleen and the left kidney and around the spleen. Not a patient image.' },
+ 'pelvic-fluid-model': { type: 'model', finding: 'abnormal', grp: 'Simulated model', title: 'Pelvis: free fluid behind the bladder — SIMULATED model', cap: 'The volumetric model draws anechoic fluid posterior to the bladder. No openly licensed real clip of this finding was found. Not a patient image.' },
+ 'pop-compress-model': { type: 'model', finding: 'normal', grp: 'Simulated model', title: 'Popliteal vein: normal compression — SIMULATED model', cap: 'Press: the vein collapses completely while the artery stays round. No openly licensed real normal popliteal compression clip was found. Not a patient image.' }
+});
+S.V.lkid.variants.push('luq-fluid-model'); S.V.bladder.variants.push('pelvic-fluid-model'); S.V.pop.variants.push('pop-compress-model');
 /* Body landmarks (schematic) */
 S.LANDMARKS = [
  {id:'sternum',t:'Sternum',x:200,y:250},{id:'xiph',t:'Xiphoid',x:200,y:306},{id:'nipR',t:'Nipple line',x:160,y:252},

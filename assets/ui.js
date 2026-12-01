@@ -269,7 +269,7 @@ function doUpdate() {
   // tags
   const tag = $('#mtag');
   if (A.volTagOn && !S.phantom && !S.quizShow) { /* tag owned by the volume renderer */ }
-  else if (m) { tag.textContent = m.phantom ? 'SIMULATED PHANTOM' : (m.type === 'clip' ? 'REAL CLIP' + (S.frozen ? ' · FROZEN' : E.sweep && Math.abs(S.tilt) > 1 ? ' · SCRUB' : ' · LOOPING') : 'REAL IMAGE · STILL') + (m.finding === 'abnormal' ? ' · ABNORMAL' : ''); tag.className = 'mtag' + (m.finding === 'abnormal' ? ' abn' : '') + (m.phantom ? ' sim' : ''); } else tag.textContent = '';
+  else if (m) { tag.textContent = m.phantom ? 'SIMULATED PHANTOM' : m.type === 'model' ? 'SIMULATED MODEL' : (m.type === 'clip' ? 'REAL CLIP' + (S.frozen ? ' · FROZEN' : E.sweep && Math.abs(S.tilt) > 1 ? ' · SCRUB' : ' · LOOPING') : 'REAL IMAGE · STILL') + (m.finding === 'abnormal' ? ' · ABNORMAL' : ''); tag.className = 'mtag' + (m.finding === 'abnormal' ? ' abn' : '') + (m.phantom ? ' sim' : ''); } else tag.textContent = '';
   const cr = m && D.CR[m.cr];
   $('#credline').innerHTML = S.dual && S.dual.bladder ? `<b>${esc(D.M['bl-trans'].title)}</b> / <b>${esc(D.M['bl-sag'].title)}</b> — Source: ${esc(D.CR.I42.t)} (${esc(D.CR.I42.l)})` : m ? `<b>${esc(m.title)}</b> — ${esc(m.cap)}${cr ? ` · Source: ${esc(cr.t)} (${esc(cr.l)})` : ''}` : '';
   // looklist

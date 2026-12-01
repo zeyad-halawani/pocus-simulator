@@ -60,7 +60,7 @@ function img(src) { const i = new Image(); i.decoding = 'async'; i.src = src; re
 function getMedia(id) {
   if (!id) return null;
   let r = MP[id]; if (r) { r.used = performance.now(); return r; }
-  const m = D.M[id]; if (!m) return null;
+  const m = D.M[id]; if (!m || m.type === 'model') return null; // model findings have no media file
   r = { id, m, used: performance.now() };
   if (m.type === 'gen') r.gen = PHC;
   else if (m.type === 'clip') {
@@ -135,6 +135,7 @@ function mainSpec() {
   if (S.quizShow) { const v = S.quizShow.v; P.items = [{ id: S.quizShow.m, a: 1, mirror: !!S.quizShow.mirror }]; P.v = v; P.mode = 'quiz'; P.ds = Math.pow(1.17, -clamp(S.depth - (v ? D.V[v].depth : S.depth), -4, 6)); P.blur = S.quizShow.blur || 0; P.gas = S.quizShow.gas || 0; P.rib = !!S.quizShow.rib; return P; }
   P.vol = !!(A.vol && A.vol.ready && S.volOn !== false && S.pos);
   P.mediaW0 = (S.blendReal !== false && E.good) ? smooth(.62, .9, E.q) : 0;
+  { const em = E.m && D.M[E.m]; if (em && em.type === 'model') P.mediaW0 = 0; }
   P.lungView = !!(E.v && /^lung/.test(E.v));
   if (E.zone !== 'on' && E.zone !== 'near') { P.mode = E.zone || 'unplaced'; return P; }
   P.mode = E.zone; P.v = E.v;
@@ -182,7 +183,7 @@ function drawBmode(c, rect, P, key) {
     if (volC) {
       c.save(); const zc = [G.x + G.w * S.wzc[0], G.y + G.sh * S.wzc[1]];
       c.translate(zc[0], zc[1]); c.scale(S.wz, S.wz); c.translate(-zc[0], -zc[1]);
-      if (FILTER_OK) c.filter = `brightness(${b.toFixed(3)}) contrast(${k.toFixed(3)})`;
+      // gain, TGC and dynamic range are applied inside the beam model (time-gain + log compression), not as a filter
       c.imageSmoothingEnabled = true; c.globalAlpha = 1; c.drawImage(volC, G.x, G.y, G.w, G.h); c.restore(); c.filter = 'none';
       if (MW < .5) simTags.add(t('simVol', 'volumetric model'));
     }
@@ -219,7 +220,8 @@ function drawBmode(c, rect, P, key) {
   if (!FILTER_OK && P.items.length && !P.vol) { // fallback: brightness via overlays
     if (b < 1) { c.fillStyle = `rgba(0,0,0,${(1 - b) * .8})`; c.fillRect(G.x, G.y, G.w, G.sh); } else { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,255,255,${(b - 1) * .25})`; c.fillRect(G.x, G.y, G.w, G.sh); c.globalCompositeOperation = 'source-over'; }
   }
-  if (P.items.length || (P.vol && volC)) {
+  const ovK = P.vol && volC ? MW : 1; // screen-space approximations below only apply to the real-media share of the image
+  if ((P.items.length || (P.vol && volC)) && ovK > .01) {
     // focus: lateral resolution best in the focal zone → soften outside it
     const fy = G.y + S.focus * G.sh, hb = G.sh * .15;
     if (!softC) { softC = document.createElement('canvas'); }
@@ -228,15 +230,15 @@ function drawBmode(c, rect, P, key) {
     const sx = softC.getContext('2d'); sx.clearRect(0, 0, sw, shh);
     sx.drawImage(c.canvas, G.x * DPR, G.y * DPR, G.w * DPR, G.sh * DPR, 0, 0, sw, shh);
     c.save(); c.beginPath(); c.rect(G.x, G.y, G.w, Math.max(0, fy - hb - G.y)); c.rect(G.x, fy + hb, G.w, Math.max(0, G.y + G.sh - fy - hb)); c.clip();
-    c.globalAlpha = .55; c.imageSmoothingEnabled = true; c.drawImage(softC, 0, 0, sw, shh, G.x, G.y, G.w, G.sh); c.restore(); c.globalAlpha = 1;
+    c.globalAlpha = .55 * ovK; c.imageSmoothingEnabled = true; c.drawImage(softC, 0, 0, sw, shh, G.x, G.y, G.w, G.sh); c.restore(); c.globalAlpha = 1;
     // speckle (live grain)
     if (!noisePat) noisePat = c.createPattern(NOISE, 'repeat');
-    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = (S.harm ? .05 : .09) + g / 100 * .06;
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = ((S.harm ? .05 : .09) + g / 100 * .06) * ovK;
     c.translate(Math.random() * 256, Math.random() * 256); c.fillStyle = noisePat; c.fillRect(G.x - 256, G.y - 256, G.w + 512, G.sh + 512); c.restore();
     // far-field attenuation (harmonics penetrate less)
-    const at = c.createLinearGradient(0, G.y + G.sh * .55, 0, G.y + G.sh); at.addColorStop(0, 'rgba(0,0,0,0)'); at.addColorStop(1, `rgba(0,0,0,${S.harm ? .42 : .22})`); c.fillStyle = at; c.fillRect(G.x, G.y, G.w, G.sh);
+    const at = c.createLinearGradient(0, G.y + G.sh * .55, 0, G.y + G.sh); at.addColorStop(0, 'rgba(0,0,0,0)'); at.addColorStop(1, `rgba(0,0,0,${(S.harm ? .42 : .22) * ovK})`); c.fillStyle = at; c.fillRect(G.x, G.y, G.w, G.sh);
     // TGC
-    const td = S.tgc.map(v => Math.max(0, (50 - v) / 50) * .8), tl = S.tgc.map(v => Math.max(0, (v - 50) / 50) * .45);
+    const td = S.tgc.map(v => Math.max(0, (50 - v) / 50) * .8 * ovK), tl = S.tgc.map(v => Math.max(0, (v - 50) / 50) * .45 * ovK);
     const nT = S.tgc.length, stops = S.tgc.map((_, i) => [nT > 1 ? (i + .5) / nT : .5, i]); stops.unshift([0, 0]); stops.push([1, nT - 1]); // one band per slider, top = near field
     const gd = c.createLinearGradient(0, G.y, 0, G.y + G.sh); stops.forEach(([o, i]) => gd.addColorStop(o, `rgba(0,0,0,${td[i]})`)); c.fillStyle = gd; c.fillRect(G.x, G.y, G.w, G.sh);
     if (tl.some(x => x > 0)) { c.globalCompositeOperation = 'screen'; const gl = c.createLinearGradient(0, G.y, 0, G.y + G.sh); stops.forEach(([o, i]) => gl.addColorStop(o, `rgba(255,255,255,${tl[i]})`)); c.fillStyle = gl; c.fillRect(G.x, G.y, G.w, G.sh); c.globalCompositeOperation = 'source-over'; }
@@ -415,7 +417,7 @@ function drawMM(c, info, rect) {
   c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.fillStyle = '#000'; c.fillRect(rect.x, rect.y, rect.w, rect.h); c.drawImage(sp, rect.x, rect.y, rect.w, rect.h);
   c.strokeStyle = 'rgba(217,239,232,.35)'; c.strokeRect(rect.x + .5, rect.y + .5, rect.w - 1, rect.h - 1);
-  c.fillStyle = '#F4C977'; c.font = '600 11px Lexend, sans-serif'; c.fillText(t('mmLabel', 'M-mode · time →  (trace generated from the real B-mode clip)'), rect.x + 8, rect.y + 14);
+  c.fillStyle = '#F4C977'; c.font = '600 11px Lexend, sans-serif'; c.fillText(t('mmLabel2', 'M-mode · time →  (trace from the live B-mode line)'), rect.x + 8, rect.y + 14);
   // cursor line on B-mode
   c.strokeStyle = '#F4C977'; c.lineWidth = 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + Math.sin(ang) * len, ay + Math.cos(ang) * len); c.stroke(); c.setLineDash([]);
   c.restore();
@@ -430,7 +432,13 @@ function drawChrome(c, info, P) {
   c.strokeStyle = 'rgba(140,220,200,.18)'; c.lineWidth = 1; sectorPath(c, G); c.stroke();
   // orientation dot (preset convention)
   const dotR = D.PRESETS[S.preset].dotRight && !S.phantom;
-  c.fillStyle = '#8CDCC8'; c.shadowColor = '#8CDCC8'; c.shadowBlur = 10; c.beginPath(); c.arc(dotR ? G.x + G.w - 6 : G.x + 6, G.top - 12, 6, 0, 7); c.fill(); c.shadowBlur = 0;
+  { let mx, my; const sg = dotR ? 1 : -1;
+    if (G.type === 'lin') { mx = dotR ? G.x + G.w + 10 : G.x - 10; my = G.top + 6; }
+    else if (G.type === 'curv') { mx = G.ax + sg * (G.r0 * Math.sin(G.half) + 12); my = G.ay + G.r0 * Math.cos(G.half) - 4; }
+    else { mx = G.ax + sg * 18; my = G.ay + 4; }
+    c.fillStyle = '#8CDCC8'; c.shadowColor = '#8CDCC8'; c.shadowBlur = 10; c.beginPath(); c.arc(mx, my, 5.5, 0, 7); c.fill(); c.shadowBlur = 0; }
+  // grey-scale bar (as on a scanner)
+  { const gh = Math.min(110, G.sh * .3), gx = Math.max(6, G.x - 26), gy = G.top + G.sh - gh - 8; const gg = c.createLinearGradient(0, gy, 0, gy + gh); gg.addColorStop(0, '#fff'); gg.addColorStop(1, '#000'); c.fillStyle = gg; c.fillRect(gx, gy, 6, gh); c.strokeStyle = 'rgba(217,239,232,.4)'; c.strokeRect(gx - .5, gy - .5, 7, gh + 1); }
   // depth ruler (cm)
   const rx = G.x + G.w + 14; let depthCm = null, approx = true;
   if (it) {
@@ -534,12 +542,16 @@ function osd(ch) {
   const P = D.PRESETS[S.preset], pn = panes.main || panes.R;
   const V = pn && pn.P.v ? D.V[pn.P.v] : null;
   const modeTxt = { B: 'B-mode', M: 'B + M-mode', CD: 'Colour Doppler', PD: 'Power Doppler', PW: 'Duplex PW' }[S.imode];
-  const freq = { linear: t('fLin', 'L · high freq'), curvilinear: t('fCurv', 'C · low freq'), phased: t('fPh', 'P · low freq') }[S.phantom ? 'linear' : S.probe];
+  const pr = S.phantom ? 'linear' : S.probe, fMHz = { linear: 10, curvilinear: 3.5, phased: 2.5 }[pr];
+  const freq = ({ linear: 'L12-5', curvilinear: 'C5-2', phased: 'P4-1' }[pr]) + ' · ' + (S.harm ? 'THI ' + (fMHz * 2).toFixed(fMHz * 2 % 1 ? 1 : 0) : fMHz.toFixed(fMHz % 1 ? 1 : 0)) + ' MHz';
   $('#osdTL').innerHTML = `<b>${esc(S.phantom ? 'Doppler phantom' : P.name)}</b> · ${esc(freq)}<br>${esc(modeTxt)}${S.harm ? ' · THI' : ''}${V && !S.phantom ? '<br>' + esc(V.short) : ''}`;
   const dcm = ch && ch.depthCm != null ? (ch.approx ? '≈' : '') + ch.depthCm.toFixed(1) + ' cm' : '—';
-  let fr = Math.round(clamp(72 - (ch && ch.depthCm ? ch.depthCm : 10) * 2.6 - (S.imode === 'CD' || S.imode === 'PD' ? 18 : 0) - (S.harm ? 4 : 0), 9, 60));
+  // frame rate limited by the speed of sound: FR = c / (2 · depth · lines); colour needs an ensemble of pulses per line
+  const dch = ch && ch.depthCm ? ch.depthCm : A.depthCm(S.depth), lines = pr === 'linear' ? 128 : pr === 'phased' ? 96 : 128;
+  let fr = Math.round(clamp(154000 / (2 * dch * lines * (S.harm ? 1.6 : 1)) / (S.imode === 'CD' || S.imode === 'PD' ? 3.2 : 1) / (S.dual ? 1 : 1), 6, 60));
+  const fcm = S.focus * dch, MI = clamp((pr === 'linear' ? 1.2 : pr === 'phased' ? 1.3 : 1.25) - .025 * fcm - (S.imode === 'PW' ? -.1 : 0), .4, 1.4), TIs = S.imode === 'PW' ? (pr === 'linear' ? .9 : 1.2) : S.imode === 'CD' || S.imode === 'PD' ? .5 : (pr === 'linear' ? .3 : .2);
   fpsShown = fr;
-  $('#osdTR').innerHTML = `Depth <b>${dcm}</b><br>Gain <b>${S.gain}%</b> · DR <b>${S.dr}</b><br>FR <b>${fr} Hz</b> <span class="sim-s">sim</span>` + (S.wz > 1.01 ? `<br>Zoom <b>×${S.wz.toFixed(1)}</b>` : '');
+  $('#osdTR').innerHTML = `Depth <b>${dcm}</b><br>Gain <b>${S.gain}%</b> · DR <b>${S.dr}</b><br>FR <b>${fr}</b> · MI <b>${MI.toFixed(1)}</b> · TIs <b>${TIs.toFixed(1)}</b> <span class="sim-s">sim</span>` + (S.wz > 1.01 ? `<br>Zoom <b>×${S.wz.toFixed(1)}</b>` : '');
   A.scr = { depthCm: ch && ch.depthCm, approx: ch && ch.approx, fr };
   const tags = Array.from(simTags);
   const st = $('#simTag'); const txt = tags.length ? 'SIMULATED · ' + tags.join(' · ') : (pn && pn.items[0] && pn.items[0].id === '__phantom' ? 'SIMULATED · phantom' : '');
