@@ -158,7 +158,7 @@ function evaluate() {
   // bowel gas: steady graded pressure clears it (handbook ch.8.1 pitfalls)
   E.gas = V.gas ? clamp((0.5 - S.press) / 0.5, 0, 1) : 0;
   // vein compression
-  E.compressible = !!(E.M && (E.M.type === 'pair' || E.M.type === 'split'));
+  E.compressible = !!(E.M && (E.M.type === 'pair' || E.M.type === 'split' || E.M.press));
   E.compressed = S.press >= 0.6;
   E.good = E.zone === 'on' && E.orient !== 'off' && !E.mirrored && E.probe !== 'wrong';
   E.great = E.good && E.depthOk && E.gainOk && E.presetOk && !E.rib && E.q > .7;

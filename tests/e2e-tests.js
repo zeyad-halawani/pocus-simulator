@@ -15,8 +15,8 @@ window.POCUS_E2E = (function () {
     const scripts = [...document.scripts].map(x => x.getAttribute('src')).filter(Boolean).map(x => x.split('/').pop());
     const pages = [...document.querySelectorAll('.pagepane, .modal, section.credits')].map(e => e.id);
     if (opts.edition === 'presentation') {
-      ok('Edition (presentation): only the presentation tabs exist', tabs.join() === 'free,drill,learn,quiz,case,proto,lecture,progress,credits', tabs.join(', '));
-      ok('Edition (presentation): only presentation scripts are loaded', scripts.join() === 'data.js,data2.js,ann.js,i18n.js,i18n3.js,core.js,volume.js,screen.js,ui.js,console.js,content.js,modes.js,probe3.js,gel.js,probe4.js,drills.js', scripts.join(', '));
+      ok('Edition (presentation): only the presentation tabs exist', tabs.join() === 'free,drill,learn,quiz,case,clinic,proto,lecture,progress,credits', tabs.join(', '));
+      ok('Edition (presentation): only presentation scripts are loaded', scripts.join() === 'data.js,data2.js,data5.js,ann.js,i18n.js,i18n3.js,core.js,volume.js,screen.js,ui.js,console.js,content.js,modes.js,probe3.js,gel.js,probe4.js,drills.js,v5.js', scripts.join(', '));
       ok('Edition (presentation): no extra pages or dialogs in the DOM', pages.join() === 'credits,pagepane,splash,help,viewer', pages.join(', '));
       A.setMode('progress'); await sleep(250);
       const pb = [...document.querySelectorAll('#pagepane button')].map(b => b.id || b.textContent.trim());

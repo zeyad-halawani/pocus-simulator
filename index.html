@@ -3,20 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>POCUS Simulator v3 · Educational ultrasound simulator</title>
-<meta name="description" content="Offline educational point-of-care ultrasound simulator: real openly licensed clips, probe physics, knobology, Doppler, M-mode, calipers, cases and protocols. Not for clinical use.">
+<title>POCUS Simulator v5 · Educational ultrasound simulator</title>
+<meta name="description" content="Offline educational point-of-care ultrasound simulator: real openly licensed clips, probe physics, knobology, Doppler, M-mode, calipers, cases and protocols (eFAST, FOCUS, BLUE, DVT). Educational use only, not for diagnosis or clinical use.">
+<meta name="author" content="Dr. Zeyad Halawani">
+<meta name="theme-color" content="#0b1a2e">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="POCUS Simulator v5 · Educational ultrasound simulator">
+<meta property="og:description" content="Free, offline point-of-care ultrasound simulator for teaching. Educational use only, not for diagnosis.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a2e'/%3E%3Cpath d='M32 14 L12 50 A26 26 0 0 0 52 50 Z' fill='%237fe0c8' opacity='.9'/%3E%3Ccircle cx='32' cy='14' r='5' fill='%23ffd27a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/sim2.css">
+<link rel="stylesheet" href="assets/v5.css">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="POCUS Sim">
 </head>
 <body>
 <header class="top">
- <div class="brand"><span class="logo" aria-hidden="true"></span><div><b data-i="brand">POCUS Simulator</b><small data-i="brandSub">POCUS in Primary Care · v3 · educational</small></div></div>
+ <div class="brand"><span class="logo" aria-hidden="true"></span><div><b data-i="brand">POCUS Simulator</b><small data-i="brandSub">POCUS in Primary Care · v5 · educational</small></div></div>
  <nav class="tabs" role="tablist" aria-label="Modes">
   <button class="tab on" data-mode="free" data-i="tabFree">Free scan</button>
   <button class="tab" data-mode="drill" data-i="tabDrill">Drills</button>
   <button class="tab" data-mode="learn" data-i="tabLearn">Learn</button>
   <button class="tab" data-mode="quiz" data-i="tabQuiz">Quiz</button>
   <button class="tab" data-mode="case" data-i="tabCase">Cases</button>
+  <button class="tab" data-mode="clinic" data-i="tabClinic">Clinic</button>
   <button class="tab" data-mode="proto" data-i="tabProto">Protocols</button>
   <button class="tab" data-mode="lecture" data-i="tabLecture">Lecture</button>
   <button class="tab" data-mode="progress" data-i="tabProgress">Progress</button>
@@ -93,7 +108,8 @@
 <section class="credits" id="credits" hidden></section>
 <section class="pagepane" id="pagepane" hidden></section>
 
-<footer class="disc"><b data-i="discB">Educational simulation — not for clinical use.</b> <span data-i="disc">Real clips/stills are openly licensed (see Credits). Layers tagged SIMULATED are drawn by the simulator. Cases are fictional. No data leaves this device.</span></footer>
+<footer class="disc"><b data-i="discB">Educational simulation — not for diagnosis or clinical use.</b> <span data-i="disc">Real clips/stills are openly licensed (see Credits). Layers tagged SIMULATED are drawn by the simulator. Cases are fictional. No tracking; no data leaves this device.</span> <span class="byline" data-i="byline">Created by Dr. Zeyad Halawani · v5</span></footer>
+<noscript><p style="padding:1rem;font-size:1.2rem">This simulator needs JavaScript. Educational use only, not for diagnosis.</p></noscript>
 
 <div class="aq" id="aq" hidden></div>
 <div class="blackout" id="blackout" hidden></div>
@@ -107,7 +123,8 @@
   <li data-i="splash2">Knobs: depth, gain, TGC, focus, dynamic range, harmonics, zoom, freeze + cine, calipers, colour/power/PW Doppler and M-mode.</li>
     <li data-i="splash3P">Learn (3 levels) · Drills · Quiz · fictional Cases · Protocols · Lecture mode · Progress tracker.</li>
  </ul>
- <p class="muted" data-i="splashNote">Works offline. Progress is stored only in this browser (localStorage).</p>
+ <p class="muted" data-i="splashNote">Works offline. No accounts and no tracking: progress is stored only in this browser (localStorage).</p>
+ <p class="splashwarn" data-i="splashWarn">Not a medical device. For education and practice only — never use it to diagnose or manage a patient.</p>
  <div class="mrow"><button class="ab big" id="splashGo" data-i="start">Start scanning</button><button class="ab ghost" id="splashKeys" data-i="keys">Keyboard shortcuts</button><button class="ab ghost" id="splashLang">العربية</button></div>
 </div></div>
 <div class="modal" id="help" hidden><div class="mbox wide"><h2 data-i="keys">Keyboard shortcuts</h2><div class="keys" id="keysList"></div><div class="mrow"><button class="ab" data-close data-i="close">Close</button></div></div></div>
@@ -117,6 +134,7 @@
 
 <script src="assets/data.js"></script>
 <script src="assets/data2.js"></script>
+<script src="assets/data5.js"></script>
 <script src="assets/ann.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n3.js"></script>
@@ -131,5 +149,6 @@
 <script src="assets/gel.js"></script>
 <script src="assets/probe4.js"></script>
 <script src="assets/drills.js"></script>
+<script src="assets/v5.js"></script>
 </body>
 </html>

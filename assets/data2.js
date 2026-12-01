@@ -98,7 +98,7 @@ S.NOMCM = {lungAnt:6,lungLat:14,plax:16,psax:16,a4c:16,subx:16,ivc:16,aorta:14,g
 
 /* Views — updates */
 const V = S.V;
-V.lungLat.variants = ['lungbase-curtain','pleural-effusion','effusion-still','consolidation-still'];
+V.lungLat.variants = ['lungbase-curtain','pleural-effusion','consolidation-still'];
 V.lungLat.see = ['Liver or spleen and the bright diaphragm first','Normal: lung “curtain” moves over the base; mirror image; the spine stops at the diaphragm','Effusion: black above the diaphragm; spine continues up (spine sign)'];
 delete V.lungLat.missing; V.lungLat.missingSome = 'Spine-sign still: no openly licensed image found yet.';
 V.plax.variants = ['plax','pe-plax','dcm-plax','peri-plax-still'];

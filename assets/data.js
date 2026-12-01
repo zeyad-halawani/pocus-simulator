@@ -16,16 +16,15 @@ const CR = {
  C11:{t:'Gallbladder — AhmedAlElg. Gallbladder Ultrasound.webm',l:'CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Gallbladder_Ultrasound.webm'},
  C12:{t:'Bladder — Nevit Dilmen. Ultrasound demonstration of ureteral jet effect (GIF)',l:'CC BY-SA 3.0',u:'https://commons.wikimedia.org/wiki/File:Ultrasound_demonstration_of_ureteral_jet_effect_0301105703_1105300.gif'},
  I1:{t:'Boccatonda A, et al. Infectious pneumonia and lung ultrasound: a review. J Clin Med 2023;12:1402 — Figs 2, 3, 10',l:'CC BY 4.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9964129/'},
- I2:{t:'Hew M, Tay TR / ERS. Eur Respir Rev 2016 — Fig 2d (crop; E = fluid, D = diaphragm per caption)',l:'CC BY-NC 4.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9487212/'},
  I3:{t:'Veitla V, Bhasin B. POCUS J 2022 — Fig 4A (crop), courtesy Dr. Koratala',l:'CC BY 4.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9994304/'},
  I6:{t:'Mikael Häggström MD (2019). Ultrasonography of abdominal aortic aneurysm with mural thrombus',l:'CC0 1.0',u:'https://commons.wikimedia.org/wiki/File:Ultrasonography_of_abdominal_aortic_aneurysm_with_mural_thrombus.jpg'},
  I8:{t:'James Heilman MD. Gallstones.PNG (PNG→JPEG; no crop)',l:'CC BY-SA 3.0',u:'https://commons.wikimedia.org/wiki/File:Gallstones.PNG'},
  I9:{t:'Cerevisae (2023). Acute cholecystitis as seen on ultrasound, axial view',l:'CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Acute_cholecystitis_as_seen_on_ultrasound_axial_view.jpg'},
  I10:{t:'Taus PJ, et al. POCUS J 2022;7(Kidney):94–104 — Figs 1 & 4',l:'CC BY 4.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9994308/'},
- I12:{t:'Lee DK, Ahn KS, Kang CH, Cho SB. Ultrasonography of the lower extremity veins: anatomy and basic approach. Ultrasonography 2017 (© KSUM) — Fig 4A photo, Fig 4B normal pair (crops)',l:'CC BY-NC 3.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5381851/'},
+ I19:{t:'Didaskalou S, et al. ThrombUS+ Dataset #1 (training set): lower-limb compression ultrasound videos with DVT labels. Zenodo 2025, doi:10.5281/zenodo.17659415 — 6 DICOM loops (CFV / femoral / popliteal; normal and thrombosed), cropped, grey-scale MP4, trimmed to one compression',l:'CC BY 4.0',u:'https://doi.org/10.5281/zenodo.17659415'},
  I13:{t:'Cerevisae. USG scan of thrombus in the left common femoral vein (format change / crops)',l:'CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:USG_scan_of_thrombus_in_the_left_common_femoral_vein.png'},
- I23:{t:'Koratala A, et al. World J Nephrol 2019;8:44–58 — Fig 4A (crop)',l:'CC BY-NC 4.0',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6656660/'},
- I24:{t:'Lee DK, et al. / KSUM 2017 — Supplementary Fig. 1 (complete)',l:'CC BY-NC 3.0',u:'https://www.e-ultrasonography.org/upload/media/usg-17001-suppl.pdf'},
+ I23:{t:'Hansen KL, Nielsen MB, Ewertsen C. Ultrasonography of the Kidney: A Pictorial Review. Diagnostics 2016;6(1):2 — “Normal adult kidney” (via Wikimedia Commons; crop)',l:'CC BY 4.0',u:'https://commons.wikimedia.org/wiki/File:Normal_adult_kidney.jpg'},
+ I25:{t:'Ben Smith (Core Ultrasound, Ultrasound of the Week #71): 61-year-old with pulmonary embolism — PLAX, PSAX, A4C (via Wikimedia Commons). Cropped to the sector, grey-scale, first 3 s looped; on-screen icons removed',l:'CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:UOTW_71_-_Ultrasound_of_the_Week_1.webm'},
  AI:{t:'AI-generated probe-placement illustrations (lung front, lung side, PSAX, A4C, IVC, aorta, gallbladder, right kidney, left kidney, bladder): not real patients; generated Nov 2026 with an image generator for the beginner deck and checked there for site, probe type, hand anatomy and text',l:'Illustrations for teaching',u:''},
  SVG:{t:'Body schematic, probe drawings and screen chrome: original SVG/CSS drawn for this simulator (not anatomy-accurate; landmarks approximate)',l:'Original',u:''},
  F:{t:'Fonts: Lexend and DM Sans (local copies from the deck, SIL Open Font License)',l:'OFL 1.1',u:'https://fonts.google.com/'}
@@ -40,7 +39,6 @@ const M = {
  'a-lines-still':{type:'still',src:'assets/img/s12-cb5c2ae5.jpg',ar:[779,553],title:'Aerated lung: pleural line + A-lines (still)',finding:'normal',cap:'Labels are printed on the source figure. A-lines alone do not prove normal — check sliding.',cr:'I1'},
  'b-lines-still':{type:'still',src:'assets/img/s12-4325bc2d.jpg',ar:[726,500],ann:'img/s12-4325bc2d.jpg',title:'B-lines (still)',finding:'abnormal',cap:'Vertical bright lines from the pleura to the screen bottom.',cr:'I1'},
  'pleural-effusion':{type:'clip',src:'assets/clips/pleural-effusion.mp4',poster:'assets/clips/poster/pleural-effusion.jpg',ar:[494,410],title:'Pleural effusion',finding:'abnormal',cap:'“Hypo-echoic pleural effusion seen above the diaphragm” (source caption). Black above the diaphragm = fluid.',cr:'C5'},
- 'effusion-still':{type:'still',src:'assets/img/s17-d22438bc.jpg',ar:[349,283],ann:'img/s17-d22438bc.jpg',title:'Pleural effusion (still)',finding:'abnormal',cap:'E = fluid, D = diaphragm (per source caption).',cr:'I2'},
  'consolidation-still':{type:'still',src:'assets/img/s15-11fa5292.jpg',ar:[725,528],title:'Consolidation + air bronchograms (still, appendix)',finding:'abnormal',cap:'Airless lung looks like tissue; compare with aerated lung (A-lines).',cr:'I1'},
  'plax':{type:'clip',src:'assets/clips/plax.mp4',poster:'assets/clips/poster/plax.jpg',ar:[600,440],title:'Parasternal long axis (normal heart)',finding:'normal',cap:'Normal heart per source. Watch several beats.',cr:'C7'},
  'peri-plax-still':{type:'still',src:'assets/img/s21-7dde3ea2.jpg',ar:[336,260],ann:'img/s21-7dde3ea2.jpg',title:'PLAX: pericardial effusion (still)',finding:'abnormal',cap:'✱ = anechoic fluid anterior to the descending aorta (per caption). Pleural fluid lies posterior to it.',cr:'I3'},
@@ -57,11 +55,11 @@ const M = {
  'kidney':{type:'clip',src:'assets/clips/kidney.mp4',poster:'assets/clips/poster/kidney.jpg',ar:[768,800],title:'Kidney scan (side not stated by source)',finding:'neutral',cap:'A real kidney clip; the source does not state the side or a finding.',cr:'C10'},
  'kidney-still':{type:'still',src:'assets/img/taus-fig1-kidney.jpg',ar:[638,434],ann:'img/taus-fig1-kidney.jpg',title:'Normal kidney: read the greys (still)',finding:'normal',cap:'Darker = pyramid; brighter = sinus fat (structures named per the figure caption).',cr:'I10'},
  'hydro-still':{type:'still',src:'assets/img/s29-f0f2b0aa.jpg',ar:[636,456],ann:'img/s29-f0f2b0aa.jpg',title:'Hydronephrosis, moderate–severe (still)',finding:'abnormal',cap:'Black urine dilating the collecting system. No hydronephrosis ≠ no stone.',cr:'I10'},
- 'kidney-long-still':{type:'still',src:'assets/img/koratala4a-long.jpg',ar:[383,294],ann:'img/koratala4a-long.jpg',title:'Kidney, longitudinal: marker → head (still)',finding:'normal',cap:'Longitudinal: marker to the head, so the head is on screen-left (radiology preset).',cr:'I23'},
+ 'kidney-long-still':{type:'still',src:'assets/img/hansen-kidney-long.jpg',ar:[880,605],title:'Normal adult kidney, longitudinal, length measured (still)',finding:'normal',cap:'* column of Bertin · ** pyramid · *** cortex · **** sinus; + … + = kidney length 13.4 cm (source caption). Normal adult length ≈ 10–12 cm; compare sides.',cr:'I23'},
  'bladder':{type:'clip',src:'assets/clips/bladder-jet.mp4',poster:'assets/clips/poster/bladder-jet.jpg',ar:[480,360],title:'Bladder (ureteral jet demonstration)',finding:'neutral',cap:'A real bladder; the source does not state the plane. Volume ≈ L × W × H × 0.52.',cr:'C12'},
- 'cfv-normal':{type:'pair',a:'assets/img/s32-a6704359.jpg',b:'assets/img/s32-020d65d4.jpg',ar:[208,216],title:'Common femoral vein: normal compression (stills)',finding:'normal',cap:'Press “Compress”: full collapse = no clot at that site.',cr:'I12'},
+ 'cfv-normal':{type:'clip',src:'assets/clips/cfv-thr-normal.mp4',poster:'assets/clips/poster/cfv-thr-normal.jpg',ar:[272,516],press:1,title:'Common femoral vein: normal compression (real clip)',finding:'normal',cap:'Real compression loop (ThrombUS+, label: fully compressible, no thrombus). The Pressure slider drives the clip: press until the vein walls touch while the artery stays round.',cr:'I19'},
  'cfv-thrombus':{type:'pair',a:'assets/img/s32-5be27e49.jpg',b:'assets/img/s32-7767783e.jpg',ar:[424,480],title:'Left common femoral vein thrombus (stills)',finding:'abnormal',cap:'Press “Compress”: a persistent lumen under compression suggests thrombus. Labels printed on the source.',cr:'I13'},
- 'popliteal-dvt':{type:'split',src:'assets/img/leedk-supp1-popliteal-dvt.jpg',ar:[1770,877],ann:'img/leedk-supp1-popliteal-dvt.jpg',title:'Popliteal DVT: duplicated vein, thrombus in one lumen',finding:'abnormal',cap:'Real case (source caption): a vein that won’t collapse = DVT concern. If uncertain: formal duplex.',cr:'I24'}
+ 'popliteal-dvt':{type:'clip',src:'assets/clips/pop-thr-dvt.mp4',poster:'assets/clips/poster/pop-thr-dvt.jpg',ar:[272,516],press:1,title:'Popliteal DVT: vein will not compress (real clip)',finding:'abnormal',cap:'Real loop (ThrombUS+, label: thrombosis, non-compressible). Press: the tissue deforms but the vein lumen stays open — DVT concern. If uncertain: formal duplex.',cr:'I19'}
 };
 
 /* Probes & presets (handbook ch.3–4). dotRight = orientation indicator on screen-right. */
@@ -89,7 +87,7 @@ const V = {
  lungLat:{name:'Lung · lateral base (PLAPS)',short:'Lung base',probes:{best:['curvilinear'],ok:['phased']},presets:['lung','abdomen'],depth:7,
    place:'Posterior axillary line, just above the diaphragm, both sides. Sitting up helps for effusion.',marker:'→ head',
    see:['Liver or spleen and the bright diaphragm first','Above it: lung (mirror image) or black fluid'],
-   img:'assets/place/ai-lung-lateral.jpg',imgKind:'ai',variants:['pleural-effusion','effusion-still','consolidation-still'],cat:'Lung',
+   img:'assets/place/ai-lung-lateral.jpg',imgKind:'ai',variants:['pleural-effusion','consolidation-still'],cat:'Lung',
    missing:'No normal lung-base clip in the asset set: every image here is abnormal.'},
  plax:{name:'Heart · parasternal long axis (PLAX)',short:'PLAX',probes:{best:['phased'],ok:[]},presets:['cardiac'],depth:7,cardiac:true,
    place:'Left of the sternum, usually the 3rd–4th intercostal space. Left lateral decubitus helps.',marker:'→ right shoulder (cardiology, dot screen-right). EM screen-left convention: → left hip.',
@@ -138,11 +136,11 @@ const V = {
  cfv:{name:'Common femoral vein (DVT)',short:'Femoral',probes:{best:['linear'],ok:[]},presets:['vascular'],depth:3,compress:true,
    place:'Inguinal crease, then slide down 1–2 cm (great saphenous junction) and 3–4 cm (deep femoral junction). Frog-leg position.',marker:"→ patient's right (transverse)",
    see:['Vein medial to the artery','Press: full collapse = no clot at that site'],
-   img:'assets/place/s09-41e0ba75.jpg',imgKind:'real',imgCap:'REAL PHOTO · Lee DK et al. 2017, Fig 4A (crop), CC BY-NC 3.0 — bars = probe levels marked by the authors (B = common femoral, E = popliteal).',variants:['cfv-normal','cfv-thrombus'],cat:'Veins'},
+   imgNote:'Groin crease, frog-leg position, linear probe transverse, marker to the patient’s right. Compress at the CFV, the saphenofemoral junction and the femoral bifurcation.',variants:['cfv-normal','cfv-thrombus'],cat:'Veins'},
  pop:{name:'Popliteal vein (DVT)',short:'Popliteal',probes:{best:['linear'],ok:[]},presets:['vascular'],depth:3,compress:true,
    place:'Popliteal fossa, knee slightly flexed; follow down to the trifurcation.',marker:"→ patient's right (transverse)",
    see:['Vein superficial to the artery (closer to the probe)','A vein that won’t collapse = DVT concern'],
-   img:'assets/place/s09-41e0ba75.jpg',imgKind:'real',imgCap:'REAL PHOTO · Lee DK et al. 2017, Fig 4A (crop), CC BY-NC 3.0 — level E = popliteal.',variants:['popliteal-dvt'],cat:'Veins',
+   imgNote:'Popliteal fossa, knee slightly flexed (or patient prone / leg dangling), linear probe transverse. The vein lies closer to the probe than the artery.',variants:['popliteal-dvt'],cat:'Veins',
    missing:'No normal popliteal image in the asset set; the only image shows a DVT.'}
 };
 
@@ -212,7 +210,7 @@ const QUIZ = [
  {type:'mc',m:'cfv-thrombus',v:'cfv',q:'Press “Compress” (or C). Does the vein fully collapse?',o:['Yes — no clot at that site','No — thrombus concern'],a:1,fb:'A persistent lumen under compression suggests thrombus. Negative + high risk? Formal / repeat US.'},
  {type:'mc',m:'cfv-normal',v:'cfv',q:'Press “Compress” (or C). Does the vein fully collapse?',o:['Yes — no clot at that site','No — thrombus concern'],a:0,fb:'Full collapse = no clot at that site (that site only).'},
  {type:'mc',m:'aaa-still',v:'aorta',q:'AAA is diagnosed when the aortic diameter is…',o:['≥3.0 cm, lumen only','≥3.0 cm, outer wall → outer wall','≥5.0 cm, outer wall → outer wall'],a:1,fb:'≥3.0 cm outer → outer; thrombus counts. Measuring only the lumen under-calls it.'},
- {type:'mc',m:'popliteal-dvt',v:'pop',q:'Under compression one popliteal lumen stays open. This means…',o:['DVT concern','Normal vein'],a:0,fb:'A vein that won’t collapse = DVT concern. If uncertain: formal duplex.'}
+ {type:'mc',m:'popliteal-dvt',v:'pop',q:'Press (C). The popliteal vein lumen stays open under pressure. This means…',o:['DVT concern','Normal vein'],a:0,fb:'A vein that won’t collapse = DVT concern. If uncertain: formal duplex.'}
 ];
 
 /* Fictional case — restates deck slide 5 + 54 (fictional; teaching findings illustrative). */

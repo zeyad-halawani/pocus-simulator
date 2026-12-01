@@ -66,7 +66,7 @@ function getMedia(id) {
   else if (m.type === 'clip') {
     const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.src = m.src; pool.appendChild(v);
-    r.vid = v; r.poster = img(m.poster); const p = v.play(); if (p && p.catch) p.catch(() => {});
+    r.vid = v; r.poster = img(m.poster); v.addEventListener('error', () => { r.blank = true; }); const p = v.play(); if (p && p.catch) p.catch(() => {});
   } else if (m.type === 'pair') { r.img = img(m.a); r.img2 = img(m.b); }
   else r.img = img(m.src);
   MP[id] = r;
@@ -81,9 +81,23 @@ function dims(r) {
   if (r.img && r.img.naturalWidth) return m.type === 'split' ? [r.img.naturalWidth / 2, r.img.naturalHeight] : [r.img.naturalWidth, r.img.naturalHeight];
   return m.type === 'split' ? [m.ar[0] / 2, m.ar[1]] : [m.ar[0], m.ar[1]];
 }
+/* v5 (iOS / WebKit): some engines report a decoded frame but paint nothing when a <video> is drawn to a canvas.
+   Probe once per clip; if the frame is blank, pump frames through createImageBitmap, and fall back to the poster. */
+const VCHK = document.createElement('canvas'); VCHK.width = VCHK.height = 4; const VCX = VCHK.getContext('2d', { willReadFrequently: true });
+function blankFrame(el) { try { VCX.clearRect(0, 0, 4, 4); VCX.drawImage(el, 0, 0, 4, 4); const d = VCX.getImageData(0, 0, 4, 4).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; } catch (e) { return false; } } // a tainted canvas (file://) means the frame did paint
+function vidCheck(r) {
+  const v = r.vid; if (r.vok || !v.videoWidth || v.readyState < 2) return;
+  r.vtries = (r.vtries || 0) + 1; if (!blankFrame(v)) { r.vok = true; r.blank = false; return; }
+  if (r.vtries < 3) return; r.blank = true; if (r.pump || !window.createImageBitmap) return;
+  r.pump = setInterval(() => { if (!MP[r.id]) { clearInterval(r.pump); return; } if (v.readyState < 2 || r.busy) return; r.busy = true;
+    createImageBitmap(v).then(b => { r.busy = false; if (blankFrame(b)) { r.bmpBad = (r.bmpBad || 0) + 1; b.close && b.close(); if (r.bmpBad > 4) { clearInterval(r.pump); r.pump = 0; } return; } if (r.bmp && r.bmp.close) r.bmp.close(); r.bmp = b; }).catch(() => { r.busy = false; r.bmpBad = 99; clearInterval(r.pump); r.pump = 0; }); }, 66);
+}
+A.clipHealth = () => Object.values(MP).filter(r => r.vid).map(r => ({ id: r.id, ready: r.vid.readyState, ok: !!r.vok, blank: !!r.blank, bmp: !!r.bmp, err: r.vid.error ? r.vid.error.code : 0 }));
 function srcOf(r, which) { // drawable element or null
   if (r.gen) return r.gen;
-  if (r.vid) { if (r.vid.readyState >= 2) return r.vid; return r.poster && r.poster.complete && r.poster.naturalWidth ? r.poster : null; }
+  if (r.vid) { const pst = r.poster && r.poster.complete && r.poster.naturalWidth ? r.poster : null;
+    if (r.posterOnly) return pst;
+    if (r.vid.readyState >= 2) { if (!r.vok) vidCheck(r); if (r.blank) return r.bmp || pst; return r.vid; } return pst; }
   const i = which === 2 ? r.img2 : r.img; return i && i.complete && i.naturalWidth ? i : null;
 }
 A.getMedia = getMedia;
@@ -149,6 +163,8 @@ function mainSpec() {
   if (E.zone === 'near' && S.pos && E.h) { const [tx, ty] = A.nearestPoint(E.h, S.pos.x, S.pos.y); P.near = [clamp(.5 + (tx - S.pos.x) / 60, .1, .9), clamp(.35 + (ty - S.pos.y) / 80, .1, .8)]; }
   P.panCm = clamp(E.panCm || 0, -4, 4) * (D.PRESETS[S.preset].dotRight ? -1 : 1);
   if (E.sweep && Math.abs(S.tilt) > 1) P.scrub = (S.tilt + 30) / 60;
+  else if (E.M && E.M.press && E.M.type === 'clip') { P.scrub = P.pressK; P.pressClip = true; } // v5: real compression loop follows the Pressure slider
+  if (A.machineFx) A.machineFx(P, E);
   return P;
 }
 
@@ -177,7 +193,7 @@ function drawBmode(c, rect, P, key) {
     volC = A.vol.frame(G, { probe: S.probe, depth: S.depth, focus: S.focus, harm: S.harm, press: S.press, dotRight: D.PRESETS[S.preset].dotRight, time: tt, lungView: P.lungView });
     const R = A.vol.R;
     MW = volC ? P.mediaW0 * smooth(.35, .8, R.clear) * smooth(.5, .9, R.contact) : 0;
-    if (S.E && (S.E.v === 'cfv' || S.E.v === 'pop')) MW *= 1 - smooth(.15, .45, S.press);
+    if (S.E && (S.E.v === 'cfv' || S.E.v === 'pop' || S.E.v === 'fv') && !(S.E.M && S.E.M.press)) MW *= 1 - smooth(.15, .45, S.press); // real compression clips deform themselves
     { const tid = P.items[0] && P.items[0].id, tm = tid && D.M[tid]; const hasAnn = !!(tm && tm.ann && ANN[tm.ann] && ANN[tm.ann].ann); if (S.labels && volC && !S.quizShow && !hasAnn) { MW = 0; info.labelModel = true; } } // compression is shown by the model (the real stills cannot deform)
     info.vol = true; info.mediaW = MW; info.volOk = !!volC;
     if (volC) {
@@ -198,7 +214,8 @@ function drawBmode(c, rect, P, key) {
     const pan = (P.panCm || 0) * MT0.pxcmM * MT0.f * P.ds;
     const MT = mediaT(G, r, it, Object.assign({}, P, { panPx: pan + panPx }));
     info.items.push(Object.assign({ id: it.id, a: it.a, mirror: it.mirror }, MT));
-    if (r.vid && P.scrub != null && r.vid.duration) { const tt = P.scrub * (r.vid.duration - .05); if (!r.vid.paused) r.vid.pause(); if (Math.abs(r.vid.currentTime - tt) > .03) r.vid.currentTime = tt; r.scrubbing = true; }
+    r.posterOnly = !!(P.posterOnly && r.vid);
+    if (r.vid && P.scrub != null && r.vid.duration && !r.posterOnly) { const tt = P.scrub * (r.vid.duration - .05); if (!r.vid.paused) r.vid.pause(); if (Math.abs(r.vid.currentTime - tt) > .03) r.vid.currentTime = tt; r.scrubbing = true; }
     else if (r.vid && r.scrubbing && !S.frozen) { r.scrubbing = false; const p = r.vid.play(); if (p && p.catch) p.catch(() => {}); }
     if (P.vol && MW < .01) continue;
     c.save(); const T = MT.T; c.transform(T.a, T.b, T.c, T.d, T.e, T.f);
@@ -650,7 +667,8 @@ A.dualToggle = function (opts) {
   const cur = mainSpec();
   if (opts && opts.left) { S.dual = { left: opts.left, right: opts.right || null, labelL: opts.labelL, labelR: opts.labelR }; A.update(); return; }
   const left = JSON.parse(JSON.stringify(cur)); left.pressK = 0; left.near = null; left.vol = false; left.noTag = true;
-  const isComp = cur.items[0] && D.M[cur.items[0].id] && /pair|split/.test(D.M[cur.items[0].id].type);
+  const m0 = cur.items[0] && D.M[cur.items[0].id]; const isComp = m0 && (/pair|split/.test(m0.type) || m0.press);
+  if (m0 && m0.press) { left.posterOnly = true; left.scrub = null; }
   S.dual = { left, right: null, labelL: isComp ? t('noPress', 'A · no pressure') : t('dualL', 'A · reference'), labelR: isComp ? t('withPress', 'B · live (press)') : t('dualR', 'B · live') };
   if (S.imode !== 'B') S.imode = 'B';
   A.update(); A.progress && A.progress.skill('dual');

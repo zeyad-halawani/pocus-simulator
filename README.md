@@ -1,10 +1,22 @@
-# POCUS Simulator v3 — educational ultrasound simulator
+# POCUS Simulator v5 — educational ultrasound simulator (by Dr. Zeyad Halawani)
 
 **Educational simulation — not for clinical use. Simulation does not replace supervised real scanning.** Not a medical device; it does not assess competence and grants no clinical privileges.
 
 
 ## Run
 Double-click `index.html` (works offline over file://, no network, no build). `?drill=plax` opens a drill, `?lang=ar` starts in Arabic.
+
+## New in v5 (2026-12-01) — closer to real clinic scanning
+- **Real compression clips (ThrombUS+ dataset, CC BY 4.0, doi:10.5281/zenodo.17659415):** common femoral, femoral (mid-thigh) and popliteal veins, normal and DVT. The probe pressure (C / slider) scrubs the real clip, so the vein collapses only as far as you press. Tag: "REAL CLIP · PRESSURE-DRIVEN".
+- **3-point DVT protocol** (common femoral + femoral mid-thigh + popliteal) next to the 2-point one, with an isolated femoral clot that a 2-point study misses.
+- **Dilated RV / acute PE example:** real PLAX, PSAX and A4C clips (Ultrasound of the Week 71, Ben Smith, CC BY-SA 4.0: dilated RV, D-sign, McConnell sign) plus a SIMULATED subxiphoid model; new FOCUS "PE" scenario.
+- **New windows:** supine LUQ (posterior axillary line) and supine PLAPS right and left; femoral mid-thigh (Shift+6/7/8).
+- **Clinic tab:** 10 fictional patients with history, vitals and exam (PE, heart failure, pneumonia, trauma, femoral DVT, hydronephrosis, dehydration, pneumothorax, tamponade, AAA), a random-patient option, a timed FAST challenge and 10 common learner-mistake demos with "explain + fix".
+- **Facilitator blind mode** (N or `?blind`): hides image names, ABNORMAL tags and captions. **Probe coach** (O, idea from Insonate, MIT): suggests the move that improves the view. **Machine profiles** (U): cart, handheld, older machine.
+- **Camera probe (optional):** steer the probe with a printed ArUco marker and a webcam (js-aruco2, MIT, vendored in `assets/vendor/js-aruco2`). Needs http(s) or localhost for the camera.
+- **Phone:** body text at least 16 px; installable offline app (manifest + service worker) when served over http(s); "Save every clip for offline use" button; still opens from file:// as before.
+- **iOS clips:** inline muted playback, unlock on first touch, blank-frame check with a createImageBitmap / poster fallback.
+- **Licences:** all non-commercial (BY-NC) images removed or replaced (old I2, I12, I23, I24); kidney still now Hansen KL et al. 2016 (CC BY 4.0).
 
 ## New in v3.1 (2026-11-15)
 **Realistic patient** — the cartoon body is replaced by whole-body photos of a supine (front) and prone (back) adult, modestly draped: `assets/img/body_front.jpg`, `body_back.jpg`, labelled on screen **"AI-generated illustration · not a real patient"** (also listed in Credits).
@@ -88,7 +100,7 @@ Double-click `index.html` (works offline over file://, no network, no build). `?
 - Learn: Beginner, Intermediate and Advanced self-checking lessons (23 lessons).
 - Quiz: 3 levels mixing find-the-window, window ID, normal vs abnormal, fix-the-image (knobology), “what next?” decisions (handbook), and caliper measurement.
 - 8 fictional cases.
-- Protocols: BLUE-style lung sequence, renal/bladder, 2-point DVT.
+- Protocols: eFAST (trauma), FOCUS (focused cardiac: PLAX, PSAX, A4C, subxiphoid, IVC), BLUE-style lung sequence, renal/bladder, 2-point DVT.
 - Progress: skills checklist. Stored only in this browser's localStorage; nothing is sent anywhere.
 - Lecture mode: big-screen layout, a 15-stop tour, audience quiz with reveal and timer, and blackout.
 - English / العربية (RTL) toggle for the UI. Medical terms, the machine on-screen display (OSD) and the screen/body orientation stay in English and LTR.

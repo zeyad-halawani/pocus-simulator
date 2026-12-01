@@ -141,7 +141,7 @@ Object.assign(A, { setDepth, setGain, setZoomW, toggleHarm, toggleLabels, setToo
 A.togglePress = function () { S.pressTarget = S.press > .4 ? 0 : .85; A.modeEvent('press'); };
 A.syncFine = function () { $('#press').value = Math.round(S.press * 100); $('#pressOut').textContent = Math.round(S.press * 100); A.drawProbe(); };
 function toggleProj() { const on = document.documentElement.classList.toggle('proj'); $('#btnProj').classList.toggle('on', on); setTimeout(A.update, 60); A.toast(on ? 'Projector mode on (P)' : 'Projector mode off'); }
-function toggleFull() { if (!document.fullscreenElement) { const r = document.documentElement.requestFullscreen; if (r) r.call(document.documentElement).catch(() => {}); } else document.exitFullscreen(); }
+function toggleFull() { const de = document.documentElement, fe = document.fullscreenElement || document.webkitFullscreenElement; if (!fe) { const r = de.requestFullscreen || de.webkitRequestFullscreen; if (r) { try { const pr = r.call(de); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } else A.toast('Fullscreen is not available in this browser (on iPhone: Share → Add to Home Screen).'); } else { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { try { const pr = x.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } } }
 document.addEventListener('fullscreenchange', () => $('#btnFull').classList.toggle('on', !!document.fullscreenElement));
 A.toggleProj = toggleProj;
 
@@ -269,7 +269,7 @@ function doUpdate() {
   // tags
   const tag = $('#mtag');
   if (A.volTagOn && !S.phantom && !S.quizShow) { /* tag owned by the volume renderer */ }
-  else if (m) { tag.textContent = m.phantom ? 'SIMULATED PHANTOM' : m.type === 'model' ? 'SIMULATED MODEL' : (m.type === 'clip' ? 'REAL CLIP' + (S.frozen ? ' · FROZEN' : E.sweep && Math.abs(S.tilt) > 1 ? ' · SCRUB' : ' · LOOPING') : 'REAL IMAGE · STILL') + (m.finding === 'abnormal' ? ' · ABNORMAL' : ''); tag.className = 'mtag' + (m.finding === 'abnormal' ? ' abn' : '') + (m.phantom ? ' sim' : ''); } else tag.textContent = '';
+  else if (m) { tag.textContent = m.phantom ? 'SIMULATED PHANTOM' : m.type === 'model' ? 'SIMULATED MODEL' : (m.type === 'clip' ? 'REAL CLIP' + (S.frozen ? ' · FROZEN' : E.sweep && Math.abs(S.tilt) > 1 ? ' · SCRUB' : m.press ? ' · PRESSURE-DRIVEN' : ' · LOOPING') : 'REAL IMAGE · STILL') + (m.finding === 'abnormal' ? ' · ABNORMAL' : ''); tag.className = 'mtag' + (m.finding === 'abnormal' ? ' abn' : '') + (m.phantom ? ' sim' : ''); } else tag.textContent = '';
   const cr = m && D.CR[m.cr];
   $('#credline').innerHTML = S.dual && S.dual.bladder ? `<b>${esc(D.M['bl-trans'].title)}</b> / <b>${esc(D.M['bl-sag'].title)}</b> — Source: ${esc(D.CR.I42.t)} (${esc(D.CR.I42.l)})` : m ? `<b>${esc(m.title)}</b> — ${esc(m.cap)}${cr ? ` · Source: ${esc(cr.t)} (${esc(cr.l)})` : ''}` : '';
   // looklist
@@ -301,9 +301,9 @@ function doUpdate() {
 }
 
 /* ---------- keyboard ---------- */
-const KEYS = [['1 … 9, 0', 'Jump to window (probe, preset, position, marker set correctly)'], ['Shift + 1 … 5', 'Left flank · bladder · femoral · popliteal · aorta sagittal'], ['Shift + arrows', 'Slide the probe (head / feet / right / left)'], ['← / →', 'Rotate 15° (Alt = 5°)'], ['M', 'Turn probe 180° (marker flip)'], ['T / Shift+T', 'Fan / tilt + / −'], ['R / Shift+R', 'Rock + / − (outside lecture mode)'], ['C', 'Compress (pressure on / off)'],
+const KEYS = [['1 … 9, 0', 'Jump to window (probe, preset, position, marker set correctly)'], ['Shift + 1 … 8', 'Left flank · bladder · femoral · popliteal · aorta sagittal · femoral mid-thigh · LUQ supine · PLAPS supine'], ['Shift + arrows', 'Slide the probe (head / feet / right / left)'], ['← / →', 'Rotate 15° (Alt = 5°)'], ['M', 'Turn probe 180° (marker flip)'], ['T / Shift+T', 'Fan / tilt + / −'], ['R / Shift+R', 'Rock + / − (outside lecture mode)'], ['C', 'Compress (pressure on / off)'],
   ['+ / −', 'Depth'], ['↑ / ↓', 'Gain'], ['H', 'Tissue harmonics'], ['Z / Shift+Z', 'Zoom in / out'], ['L', 'Labels'], ['F', 'Freeze / unfreeze'], ['[ / ]', 'Cine: previous / next frame (frozen)'], ['S', 'Save frame'], ['E', 'Save 3-s clip'], ['G', 'Calipers'], ['A', 'Annotate'], ['Y', 'Dual screen'], ['X', 'M-mode on / off'], ['D', 'Cycle Doppler: colour → power → PW → off'], ['V', 'Next real image for this window'],
-  ['B', 'Front / back view'], ['W', 'Show / hide windows'], ['P', 'Projector mode'], ['Shift + F', 'Fullscreen'], ['PageDown / PageUp', 'Lecture: next / previous stop'], ['Q', 'Lecture: audience quiz'], ['Space', 'Lecture: reveal answer'], ['K', 'Lecture: blackout'], ['?', 'This help'], ['Esc', 'Close dialogs / tools']];
+  ['B', 'Front / back view'], ['W', 'Show / hide windows'], ['P', 'Projector mode'], ['Shift + F', 'Fullscreen'], ['PageDown / PageUp', 'Lecture: next / previous stop'], ['Q', 'Lecture: audience quiz'], ['Space', 'Lecture: reveal answer'], ['K', 'Lecture: blackout'], ['N', 'Facilitator blind mode (hide names / findings)'], ['O', 'Probe coach on / off'], ['U', 'Machine profile: cart / handheld / older cart'], ['?', 'This help'], ['Esc', 'Close dialogs / tools']];
 function renderKeys() { $('#keysList').innerHTML = KEYS.map(k => `<kbd>${esc(k[0])}</kbd><span>${esc(k[1])}</span>`).join('') + '<span></span><span class="muted">Jump keys: ' + D.JUMPS.map(j => `${j.key} ${esc(D.V[j.v].short)}`).join(' · ') + '</span>'; }
 renderKeys();
 document.addEventListener('keydown', e => {

@@ -129,7 +129,7 @@ mc('rkid-normal', 'rkid', 'B', 'Is hydronephrosis present?', ['Yes', 'No'], 1, '
 mc('kidney-still', 'rkid', 'I', 'In this normal kidney, the bright centre is…', ['Sinus fat', 'Urine', 'A pyramid'], 0, 'Brighter = sinus fat; darker = pyramid.');
 mc('cfv-thrombus', 'cfv', 'B', 'Press C (pressure). Does the vein fully collapse?', ['Yes — no clot at that site', 'No — thrombus concern'], 1, 'A persistent lumen under compression suggests thrombus.');
 mc('cfv-normal', 'cfv', 'B', 'Press C (pressure). Does the vein fully collapse?', ['Yes — no clot at that site', 'No — thrombus concern'], 0, 'Full collapse = no clot at that site (that site only).');
-mc('popliteal-dvt', 'pop', 'I', 'Under compression one popliteal lumen stays open. This means…', ['DVT concern', 'Normal vein'], 0, 'A vein that won’t collapse = DVT concern. A duplicated vein can hide a clot in one lumen.');
+mc('popliteal-dvt', 'pop', 'I', 'Press (C). The popliteal vein lumen stays open under pressure. This means…', ['DVT concern', 'Normal vein'], 0, 'A vein that won’t collapse = DVT concern. The artery is the pressure reference: if it deforms and the vein does not, that is significant.');
 mc('pop-valve', 'pop', 'I', 'The thin moving echoes inside this popliteal vein are…', ['A venous valve', 'Thrombus', 'Artery wall'], 0, '“Venous valve popliteal vein… open and close during blood flow” (source).');
 mc('aaa-still', 'aorta', 'B', 'AAA is diagnosed when the aortic diameter is…', ['≥3.0 cm, lumen only', '≥3.0 cm, outer wall → outer wall', '≥5.0 cm, outer wall → outer wall'], 1, '≥3.0 cm outer → outer, including thrombus (SVS 2018; handbook).');
 mc('aorta-trans', 'aorta', 'I', 'The source calipers read 16.1 × 14.7 mm. AAA?', ['Yes', 'No'], 1, 'No: AAA is ≥3.0 cm (SVS 2018). Source report: “normal caliber”.');
@@ -287,10 +287,67 @@ C.PROTO = {
   points: [
    { id: 'cr', label: 'Right CFV', h: ['cfvR'], v: 'cfv', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] },
    { id: 'cl', label: 'Left CFV', h: ['cfvL'], v: 'cfv', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] },
-   { id: 'pr', label: 'Right popliteal', h: ['popR'], v: 'pop', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No', 'Cannot tell (no compression image)']]] },
-   { id: 'pl', label: 'Left popliteal', h: ['popL'], v: 'pop', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No', 'Cannot tell (no compression image)']]] } ],
-  scen: { left: { name: 'Fictional A: 59 y, swollen left calf', m: { cr: 'cfv-normal', cl: 'cfv-normal', pr: 'pop-valve', pl: 'popliteal-dvt' } }, cfv: { name: 'Fictional B: 64 y, swollen left thigh', m: { cr: 'cfv-normal', cl: 'cfv-thrombus', pr: 'pop-valve', pl: 'pop-valve' } } },
-  result(f) { const pos = Object.values(f).some(x => x.comp === 1); const unk = Object.values(f).some(x => x.comp === 2); return (pos ? 'Non-compressible proximal vein → manage as DVT per the local pathway and confirm as required.' : 'No non-compressible segment seen. Negative + high pre-test probability → formal duplex and/or repeat (ACEP ≈ 1 week).') + (unk ? ' Note: the asset set has no real normal popliteal COMPRESSION image, so that site could only be observed.' : '') + ' Use inside a Wells + D-dimer pathway.'; } }
+   { id: 'pr', label: 'Right popliteal', h: ['popR'], v: 'pop', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] },
+   { id: 'pl', label: 'Left popliteal', h: ['popL'], v: 'pop', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] } ],
+  scen: { left: { name: 'Fictional A: 59 y, swollen left calf', m: { cr: 'cfv-normal', cl: 'cfv-normal', pr: 'pop-thr-normal', pl: 'popliteal-dvt' } }, cfv: { name: 'Fictional B: 64 y, swollen left thigh', m: { cr: 'cfv-normal', cl: 'cfv-thr-dvt', pr: 'pop-thr-normal', pl: 'pop-thr-normal' } }, neg: { name: 'Fictional C: 45 y, calf ache after a long drive', m: { cr: 'cfv-normal', cl: 'cfv-normal', pr: 'pop-thr-normal', pl: 'pop-thr-normal' } } },
+  result(f) { const pos = Object.values(f).some(x => x.comp === 1); const unk = Object.values(f).some(x => x.comp === 2); return (pos ? 'Non-compressible proximal vein → manage as DVT per the local pathway and confirm as required.' : 'No non-compressible segment seen. Negative + high pre-test probability → formal duplex and/or repeat (ACEP ≈ 1 week).') + ' A 2-point study skips the mid-thigh femoral vein and the calf: the 3-point protocol adds the femoral vein. Use inside a Wells + D-dimer pathway.'; } },
+ dvt3: { name: '3-point DVT compression (symptomatic leg)', intro: 'Common femoral vein at the groin, femoral vein at mid-thigh (adductor canal), then the popliteal vein. Linear probe, vascular preset, transverse; compress every 1–2 cm between the points in real practice. About 1 in 20 proximal DVTs is isolated to the femoral vein, which a 2-point study misses. All compression loops are REAL (ThrombUS+, CC BY 4.0). Scenarios are fictional.',
+  points: [
+   { id: 'c', label: 'Left CFV (groin)', h: ['cfvL'], v: 'cfv', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] },
+   { id: 'f', label: 'Left femoral vein (mid-thigh)', h: ['fvL'], v: 'fv', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] },
+   { id: 'p', label: 'Left popliteal vein', h: ['popL'], v: 'pop', press: true, ask: [['comp', 'Fully compressible?', ['Yes', 'No']]] } ],
+  scen: {
+   neg: { name: 'Fictional A: 38 y, calf cramp after football, Wells 0', m: { c: 'cfv-normal', f: 'fv-thr-normal', p: 'pop-thr-normal' } },
+   fem: { name: 'Fictional B: 52 y, swollen thigh after knee surgery, Wells 3', m: { c: 'cfv-normal', f: 'fv-thr-dvt', p: 'pop-thr-normal' } },
+   pop: { name: 'Fictional C: 67 y, on chemotherapy, swollen calf', m: { c: 'cfv-normal', f: 'fv-thr-normal', p: 'popliteal-dvt' } },
+   prox: { name: 'Fictional D: 70 y, bed-bound, whole-leg swelling', m: { c: 'cfv-thr-dvt', f: 'fv-thr-dvt', p: 'pop-thr-normal' } } },
+  result(f) { const pos = ['c', 'f', 'p'].filter(k => f[k] && f[k].comp === 1).map(k => ({ c: 'common femoral', f: 'femoral (mid-thigh)', p: 'popliteal' })[k]); return pos.length ? 'Non-compressible ' + pos.join(' + ') + ' vein → proximal DVT: start treatment per the local pathway (check bleeding risk); no need to wait for a formal scan to anticoagulate.' + (pos.length === 1 && pos[0].startsWith('femoral') ? ' This isolated femoral-vein clot would have been MISSED by a 2-point study.' : '') : 'All three segments fully compressible: proximal DVT unlikely. Low pre-test probability → stop; high pre-test probability or positive D-dimer → repeat in about 1 week or formal whole-leg duplex (calf veins were not examined).'; } },
+ efast: { name: 'eFAST (trauma)', intro: 'Extended FAST (ACEP / ATLS logic): RUQ (Morison’s pouch, include the liver tip and the diaphragm), LUQ (splenorenal + above the spleen), pelvis (behind the bladder, two planes), subxiphoid heart, then both anterior chests for sliding. The order varies between teaching programmes. LUQ and pelvic free fluid are SIMULATED model images (no openly licensed real clip). Scenarios are fictional.',
+  points: [
+   { id: 'rq', label: 'RUQ: Morison’s pouch', h: ['rkid'], v: 'rkid', ask: [['ff', 'Free fluid?', ['No', 'Yes']]] },
+   { id: 'lq', label: 'LUQ: splenorenal', h: ['lkid'], v: 'lkid', ask: [['ff', 'Free fluid?', ['No', 'Yes']]] },
+   { id: 'pv', label: 'Pelvis: behind the bladder', h: ['bladder'], v: 'bladder', ask: [['ff', 'Free fluid?', ['No', 'Yes']]] },
+   { id: 'sx', label: 'Subxiphoid heart', h: ['subx'], v: 'subx', ask: [['peri', 'Pericardial effusion?', ['No', 'Yes']]] },
+   { id: 'lr', label: 'Right anterior chest', h: ['lungAntR'], v: 'lungAnt', ask: [['slide', 'Sliding?', ['Yes', 'No']]] },
+   { id: 'll', label: 'Left anterior chest', h: ['lungAntL'], v: 'lungAnt', ask: [['slide', 'Sliding?', ['Yes', 'No']]] } ],
+  scen: {
+   neg: { name: 'Fictional A: 25 y, low-speed fall, stable', m: { rq: 'ruq-normal', lq: 'luq-spleen', pv: 'bladder', sx: 'subcostal', lr: 'lung-sliding', ll: 'lung-sliding' } },
+   ffR: { name: 'Fictional B: 34 y, motorbike crash, hypotensive', m: { rq: 'ruq-fluid', lq: 'luq-fluid-model', pv: 'pelvic-fluid-model', sx: 'subcostal', lr: 'lung-sliding', ll: 'lung-sliding' } },
+   ptx: { name: 'Fictional C: 41 y, right chest wall injury', m: { rq: 'ruq-normal', lq: 'luq-spleen', pv: 'bladder', sx: 'subcostal', lr: 'no-sliding', ll: 'lung-sliding' }, lungPoint: true },
+   peri: { name: 'Fictional D: 29 y, stab wound left parasternal', m: { rq: 'ruq-normal', lq: 'luq-spleen', pv: 'bladder', sx: 'pe-subx', lr: 'lung-sliding', ll: 'lung-sliding' } } },
+  result(f) {
+   const ff = ['rq', 'lq', 'pv'].filter(k => f[k] && f[k].ff === 1).map(k => ({ rq: 'RUQ', lq: 'LUQ', pv: 'pelvis' })[k]), peri = f.sx && f.sx.peri === 1, ptx = [['lr', 'right'], ['ll', 'left']].filter(([k]) => f[k] && f[k].slide === 1).map(x => x[1]);
+   const o = [];
+   if (ff.length) o.push('Positive FAST: free fluid in the ' + ff.join(', ') + '. Unstable → emergency / surgical team now; stable → CT per the local trauma pathway.');
+   if (peri) o.push('Pericardial fluid after trauma: think haemopericardium / tamponade → emergency team now.');
+   if (ptx.length) o.push('Absent sliding (' + ptx.join(' and ') + '): look for a lung point. Pneumothorax concern; tension pneumothorax is a clinical diagnosis — treat, do not scan first.');
+   if (!o.length) o.push('Negative eFAST at this time. It does not exclude injury (retroperitoneum, bowel, solid organ, small volumes): repeat if the patient changes.');
+   return o.join(' ');
+  } },
+ focus: { name: 'FOCUS (focused cardiac ultrasound)', intro: 'Focused cardiac ultrasound (ASE 2013 / WINFOCUS 2014 core questions): pericardial effusion, gross LV function, RV size relative to the LV, and IVC size/variation. Views: PLAX, PSAX, A4C, subxiphoid, IVC (cardiology convention, dot screen-right). The clips come from different, unrelated patients. The dilated-RV scenario uses REAL PLAX / PSAX / A4C loops from a confirmed pulmonary embolism (Ultrasound of the Week #71, CC BY-SA 4.0); its subxiphoid view is a SIMULATED model. FOCUS is not a full echo. Scenarios are fictional.',
+  points: [
+   { id: 'pl', label: 'Parasternal long axis', h: ['parasternal'], v: 'plax', ask: [['peri', 'Pericardial effusion?', ['No', 'Yes']], ['lv', 'LV squeeze (gross)?', ['Normal', 'Reduced']]] },
+   { id: 'ps', label: 'Parasternal short axis', h: ['parasternal'], v: 'psax', ask: [['lv', 'LV squeeze (gross)?', ['Normal', 'Reduced']]] },
+   { id: 'a4', label: 'Apical 4-chamber', h: ['apical'], v: 'a4c', ask: [['peri', 'Pericardial effusion?', ['No', 'Yes']], ['rv', 'RV size vs LV?', ['RV smaller than LV', 'RV ≥ LV (dilated)']]] },
+   { id: 'sx', label: 'Subxiphoid 4-chamber', h: ['subx'], v: 'subx', ask: [['peri', 'Pericardial effusion?', ['No', 'Yes']]] },
+   { id: 'iv', label: 'IVC long axis', h: ['subx', 'ivc'], v: 'ivc', ask: [['ivc', 'IVC with breathing?', ['Collapses (small / flat)', 'Normal variation', 'Plethoric (large, little change)']]] } ],
+  scen: {
+   norm: { name: 'Fictional A: 45 y, palpitations, stable', m: { pl: 'plax', ps: 'psax', a4: 'a4c', sx: 'subcostal', iv: 'ivc-normal' } },
+   peri: { name: 'Fictional B: 55 y, breathless, quiet heart sounds, low BP', m: { pl: 'pe-plax', ps: 'pe-psax', a4: 'pe-a4c', sx: 'pe-subx', iv: 'ivc-plethoric' } },
+   lv: { name: 'Fictional C: 62 y, orthopnoea and leg swelling', m: { pl: 'dcm-plax', ps: 'dcm-psax', a4: 'dcm-a4c', sx: null, iv: 'ivc-plethoric' } },
+   dry: { name: 'Fictional D: 30 y, 3 days of vomiting, dizzy', m: { pl: 'plax', ps: 'psax', a4: 'a4c', sx: 'subcostal', iv: 'ivc-collapse' } },
+   pe: { name: 'Fictional E: 61 y, exertional chest pain, BP 95/50, HR 125', m: { pl: 'rv-plax', ps: 'rv-psax', a4: 'rv-a4c', sx: 'rvD-model', iv: 'ivc-plethoric' } } },
+  result(f) {
+   const g = (k, q) => Object.values(f).some(x => x && x[q] === k);
+   const peri = g(1, 'peri'), lv = g(1, 'lv'), rv = g(1, 'rv'), pl = g(2, 'ivc'), col = g(0, 'ivc'); const o = [];
+   if (peri) o.push('Pericardial effusion' + (pl ? ' with a plethoric IVC: with low BP think tamponade → emergency transfer.' : ': formal echo; with haemodynamic compromise, emergency transfer.'));
+   if (lv) o.push('Grossly reduced LV function: supports a cardiac cause, not a diagnosis → urgent formal echo / cardiology.');
+   if (rv) o.push('RV ≥ LV: think acute PE or chronic RV strain in context → urgent assessment.');
+   if (pl && !peri) o.push('Plethoric IVC (ASE: > 2.1 cm, < 50 % collapse): high RA pressure likely.');
+   if (col) o.push('Small, collapsing IVC: low RA pressure / possible hypovolaemia — a clue, not a fluid order.');
+   if (!o.length) o.push('No effusion, grossly normal LV squeeze and RV size, normal IVC variation. FOCUS does not exclude valve, regional wall-motion or other disease.');
+   return o.join(' ');
+  } }
 };
 
 /* ---------- lecture tour ---------- */

@@ -180,7 +180,7 @@ const PMAP = { 'no-sliding': 'ptx', 'lung-point': 'ptx lp', 'b-lines': 'bl', 'b-
   'consolidation-still': 'cons', 'pe-plax': 'peri', 'pe-psax': 'peri', 'pe-a4c': 'peri', 'pe-subx': 'peri', 'peri-effusion': 'peri', 'peri-plax-still': 'peri',
   'dcm-plax': 'dcm', 'dcm-psax': 'dcm', 'dcm-a4c': 'dcm', 'ivc-plethoric': 'ivcP', 'ivc-collapse': 'ivcC', 'aaa-still': 'aaa', 'gallstone-still': 'gs', 'cholecystitis-still': 'gs chol',
   'hydro-still': 'hydro', 'ruq-fluid': 'ffR', 'ruq-fluid-still': 'ffR', 'ruq-ascites': 'ffR ffL ffP asc', 'luq-fluid-model': 'ffL', 'pelvic-fluid-model': 'ffP',
-  'cfv-thrombus': 'dvtF', 'cfv-dvt-doppler': 'dvtF', 'sfv-dvt-doppler': 'dvtF', 'popliteal-dvt': 'dvtP' };
+  'cfv-thrombus': 'dvtF', 'cfv-dvt-doppler': 'dvtF', 'sfv-dvt-doppler': 'dvtF', 'popliteal-dvt': 'dvtP', 'rv-plax': 'rvD', 'rv-psax': 'rvD', 'rv-a4c': 'rvD', 'rvD-model': 'rvD', 'cfv-thr-dvt': 'dvtF', 'fv-thr-dvt': 'dvtF' };
 const SIDED = { ptx: 'R', bl: 'B', eff: 'R', cons: 'R', dvtF: 'L', dvtP: 'R' };
 const vPrev = {}, vSide = {};
 function findings() {
@@ -385,7 +385,7 @@ function tissue(x, y, z) {
       if (FX.cons) { E_ = .5 + .55 * (spk(x * 1.3, y, z, .3) > .9); L_ = 37; AT_ = .07; return; } } }
   if (thorax && sd > 1.85) {
     const medi = Math.abs(x - .6) < 3.3 && z > -9.5 && z < 4.5 && y < 56;
-    if (!medi && !heartEnv(H, x, y, z, FX.peri ? 1.28 : 1.22)) { K_ = 4; E_ = 1; L_ = 12; AT_ = 0; return; }
+    if (!medi && !heartEnv(H, x, y, z, FX.peri ? 1.28 : FX.rvD ? 1.5 : 1.22)) { K_ = 4; E_ = 1; L_ = 12; AT_ = 0; return; }
   }
   if (sw < 1.3) { E_ = .16 + .45 * (spk(x * .4, y, z * 2.5, .2) > .86); L_ = 1; return; }
   if (sw < (thorax ? 1.9 : 2.5)) { E_ = .3 + .18 * (Math.sin(sw * 26 + Math.sin(x * 1.3) * 3) > .5); L_ = 2; return; }
@@ -413,9 +413,10 @@ function heartEval(H, x, y, z) {
         if (t > -.15 && t < .2 && SYS < .05) { E_ = .75; L_ = 31; K_ = 1; return true; } // closed aortic cusps
         K_ = 2; E_ = .007; AT_ = .012; L_ = 31; return true; } } }
   // LV
-  const lvU = (l - 4.4) / (3.75 * kl), lvR = Math.hypot(a2, a3) / (2.25 * kin);
+  const rvD = FX.rvD ? 1 : 0, rhoL = Math.hypot(a2, a3), sept = rvD && rhoL > 1e-3 && ar > 0 ? 1 + .5 * ar / rhoL : 1; // v5: dilated RV flattens the septum (D-shaped LV)
+  const lvU = (l - 4.4) / (3.75 * kl), lvR = rhoL * sept / (2.25 * kin * (rvD ? .8 : 1));
   const lvIn = lvU * lvU + lvR * lvR;
-  const oU = (l - 4.25) / (4.45 * ko), oR = Math.hypot(a2, a3) / (3.1 * ko); const lvOut = oU * oU + oR * oR;
+  const oU = (l - 4.25) / (4.45 * ko), oR = rhoL * sept / (3.1 * ko); const lvOut = oU * oU + oR * oR;
   // mitral leaflets at the base plane
   const rr = Math.hypot(a2, a3);
   if (Math.abs(l - H.L) < .16 && rr < 2.3) { const open = PH > .42 && PH < .72 ? 1.5 : PH > .82 && PH < .95 ? .9 : 0; if (rr > open * .9 && !(a3 > 0 && rr < open)) { E_ = .8; L_ = 13; K_ = 1; return true; } }
@@ -425,14 +426,14 @@ function heartEval(H, x, y, z) {
   if (lvOut >= 1 && l > 1.2 && l < 9.4) {
     const rho = Math.hypot(a2, a3), cth = rho > 1e-3 ? (ar / rho) : 0;
     const lu = (l - 5.3) / 4.1, taper = Math.sqrt(Math.max(0, 1 - lu * lu));
-    const th = 2.5 * Math.pow(Math.max(0, cth), .6) * taper * (1 - .16 * SYS);
+    const th = (rvD ? 6.4 * Math.pow(Math.max(0, .22 + .78 * cth), .4) * Math.pow(taper, .45) * (1 - .04 * SYS) : 2.5 * Math.pow(Math.max(0, cth), .6) * taper * (1 - .16 * SYS));
     const r0 = 3.1 * ko;
     if (th > .15 && rho < r0 + th + .32) { if (rho < r0 + th) { K_ = 2; E_ = .007; AT_ = .012; L_ = 15; return true; } E_ = .45; L_ = 13; K_ = 1; return true; }
   }
   // atria
   const la = sub([x, y, z], H.LAc), lav = (la[0] * la[0] + la[1] * la[1] + la[2] * la[2]) / Math.pow(2.0 + .15 * SYS, 2);
   if (lav < 1) { if (lav > .86) { E_ = .5; L_ = 13; K_ = 1; return true; } K_ = 2; E_ = .007; AT_ = .012; L_ = 16; return true; }
-  const ra = sub([x, y, z], H.RAc), rav = (ra[0] * ra[0] + ra[1] * ra[1] + ra[2] * ra[2]) / Math.pow(1.85 + .12 * SYS, 2);
+  const ra = sub([x, y, z], H.RAc), rav = (ra[0] * ra[0] + ra[1] * ra[1] + ra[2] * ra[2]) / Math.pow((FX.rvD ? 2.5 : 1.85) + .12 * SYS, 2);
   if (rav < 1) { if (rav > .86) { E_ = .45; L_ = 13; K_ = 1; return true; } K_ = 2; E_ = .007; AT_ = .012; L_ = 17; return true; }
   // pericardium: bright shell around the envelope
   if (heartEnv(H, x, y, z, 1.0) && !heartEnv(H, x, y, z, .93)) { E_ = .95; L_ = 18; K_ = 1; return true; }
